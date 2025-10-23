@@ -66,6 +66,7 @@ import '@/webhooks/webhooks.controller';
 import { ChatServer } from './chat/chat-server';
 import { MfaService } from './mfa/mfa.service';
 import { PubSubRegistry } from './scaling/pubsub/pubsub.registry';
+import { createGatewayAutoAuthMiddleware } from '@/middlewares/gateway-auto-auth.middleware';
 
 @Service()
 export class Server extends AbstractServer {
@@ -227,6 +228,13 @@ export class Server extends AbstractServer {
 
 		// Parse cookies for easier access
 		this.app.use(cookieParser());
+
+		// ----------------------------------------
+		// Gateway Auto Authentication
+		// ----------------------------------------
+		// 网关自动认证中间件：从 Header 读取用户 ID，自动注册/登录
+		// 必须在 cookieParser 之后，在 ControllerRegistry 之前
+		this.app.use(createGatewayAutoAuthMiddleware());
 
 		const { restEndpoint, app } = this;
 
